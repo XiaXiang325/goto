@@ -54,6 +54,13 @@ class DeleteRootTest(unittest.TestCase):
         self.assertFalse(shared.exists())
         self.assertEqual((self.target / "file").read_text(), "keep me")
 
+    def test_local_delete_without_global_roots_directory(self):
+        self.shared.rmdir()  # --setup creates only the local roots directory.
+        local = self.save_root(self.local, "work")
+        self.run_command("--delete", "work")
+        self.assertFalse(local.exists())
+        self.assertFalse(self.shared.exists())
+
     def test_active_and_inherited_roots_are_protected(self):
         current = self.save_root(self.local, "current", ["base"])
         inherited = self.save_root(self.shared, "base")

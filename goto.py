@@ -188,9 +188,14 @@ class Roots(object):
     def read(*dirpaths: str) -> "Roots":
         files = []
         for dirpath in dirpaths:
+            try:
+                filenames = os.listdir(dirpath)
+            except FileNotFoundError:
+                # --setup creates only the local roots directory.
+                continue
             files += [
                 path.join(dirpath, f)
-                for f in os.listdir(dirpath)
+                for f in filenames
                 if path.isfile(path.join(dirpath, f))
             ]
 
@@ -475,12 +480,6 @@ def main():
     # # # # # # # # # # # #
 
     configs = load_file(CONFIG_FILEPATH)
-    if args.delete is not None:
-        try:
-            delete_root(args.delete, args.use_global, configs)
-        except (ValueError, OSError) as error:
-            parser.error(str(error))
-        return
     roots = Roots.read(GLOBAL_ROOTS_DIR, LOCAL_ROOTS_DIR)
 
     #
@@ -539,6 +538,14 @@ def main():
             print("Writing new root {}".format(root))
         else:
             print("ERROR! root {} already exists!".format(root))
+
+    # delete root mode
+    elif args.delete is not None:
+        try:
+            delete_root(args.delete, args.use_global, configs)
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
+        return
 
     # complete mode
     elif args.complete:
